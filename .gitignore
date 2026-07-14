@@ -1,0 +1,18 @@
+node_modules/
+
+# Build and render output
+dist/
+out/
+
+# Local uploaded media and generated proxies can get huge.
+public/assets/*
+!public/assets/.gitkeep
+
+# Local environment/config
+.env
+.env.*
+
+# OS/editor noise
+.DS_Store
+*.log
+npm-debug.log*
