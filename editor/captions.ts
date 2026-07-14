@@ -29,7 +29,10 @@ const phraseStarterWords = new Set([
 const cleanToken = (text: string) => text.trim().replace(/\s+/g, ' ');
 
 const joinWords = (words: {text: string}[]) =>
-  words.map((word) => cleanToken(word.text)).join(' ').replace(/\s+([,.!?;:])/g, '$1');
+  words
+    .map((word) => cleanToken(word.text))
+    .join(' ')
+    .replace(/\s+([,.!?;:])/g, '$1');
 
 const wordStart = (word: WordChunk) => word.timestamp[0];
 const wordEnd = (word: WordChunk) => word.timestamp[1] ?? word.timestamp[0] + 0.45;
@@ -37,7 +40,11 @@ const wordEnd = (word: WordChunk) => word.timestamp[1] ?? word.timestamp[0] + 0.
 const endsSentence = (text: string) => /[.!?]$/.test(cleanToken(text));
 const endsSoftPhrase = (text: string) => /[,;:]$/.test(cleanToken(text));
 const isPhraseStarter = (text: string) =>
-  phraseStarterWords.has(cleanToken(text).toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, ''));
+  phraseStarterWords.has(
+    cleanToken(text)
+      .toLowerCase()
+      .replace(/^[^a-z']+|[^a-z']+$/g, ''),
+  );
 
 const balanceTwoLines = (text: string) => {
   if (text.length <= targetLineCharacters) return text;
@@ -101,15 +108,13 @@ export const groupWordsIntoCaptions = (words: WordChunk[]): Caption[] => {
 
     if (
       group.length > 0 &&
-      (
-        pause >= pauseThresholdSeconds ||
+      (pause >= pauseThresholdSeconds ||
         endsSentence(previous.text) ||
         (endsSoftPhrase(previous.text) && joinWords(group).length >= 16) ||
         (group.length >= 3 && isPhraseStarter(cleaned)) ||
         candidate.length > maxWords ||
         candidateText.length > maxCharacters ||
-        candidateDuration > maxDurationSeconds
-      )
+        candidateDuration > maxDurationSeconds)
     ) {
       flush();
     }

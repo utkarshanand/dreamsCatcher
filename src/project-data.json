@@ -1,354 +1,41 @@
 {
-  "format": "instagram-landscape",
-  "durationSeconds": 24.999999999999957,
-  "beatMarkers": [
-    0.427,
-    1.013,
-    1.653,
-    2.155,
-    2.987,
-    3.232,
-    4.139,
-    4.715,
-    6.069,
-    6.443,
-    7.221,
-    8.299,
-    8.757,
-    9.333,
-    10.293,
-    11.211,
-    12.224,
-    13.248,
-    13.952,
-    15.296,
-    16.448,
-    17.408,
-    17.984,
-    18.752,
-    19.328,
-    20.608,
-    21.451,
-    21.984,
-    22.603,
-    24.523
-  ],
+  "format": "vertical",
+  "durationSeconds": 15,
+  "beatMarkers": [],
   "audio": {
-    "enabled": true,
-    "source": "assets/1784071745559-COMEE-AND-GO-normalized.wav",
-    "sourceStartSeconds": 11.37450960049307,
+    "enabled": false,
+    "source": "",
+    "sourceStartSeconds": 0,
     "volume": 1
   },
-  "clips": [
-    {
-      "source": "assets/P1003460.MOV",
-      "proxySource": "assets/P1003460-proxy.mp4",
-      "startSeconds": 0,
-      "durationSeconds": 1.845,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1.05,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0,
-      "volume": 0.95
-    },
-    {
-      "source": "assets/P1003461.MOV",
-      "proxySource": "assets/P1003461-proxy.mp4",
-      "startSeconds": 1.845,
-      "durationSeconds": 1.547,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 5,
-      "volume": 0.9
-    },
-    {
-      "source": "assets/P1003462.MOV",
-      "proxySource": "assets/P1003462-proxy.mp4",
-      "startSeconds": 3.392,
-      "durationSeconds": 1.2159999999999997,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0
-    },
-    {
-      "source": "assets/P1003463.MOV",
-      "proxySource": "assets/P1003463-proxy.mp4",
-      "startSeconds": 4.608,
-      "durationSeconds": 1.4290000000000003,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0
-    },
-    {
-      "source": "assets/P1003464.MOV",
-      "proxySource": "assets/P1003464-proxy.mp4",
-      "startSeconds": 6.037,
-      "durationSeconds": 1.4829999999999997,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0
-    },
-    {
-      "source": "assets/P1003465.MOV",
-      "proxySource": "assets/P1003465-proxy.mp4",
-      "startSeconds": 7.52,
-      "durationSeconds": 1.5470000000000006,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0
-    },
-    {
-      "source": "assets/P1003466.MOV",
-      "proxySource": "assets/P1003466-proxy.mp4",
-      "startSeconds": 9.067,
-      "durationSeconds": 1.4819999999999993,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0
-    },
-    {
-      "source": "assets/P1003467.MOV",
-      "proxySource": "assets/P1003467-proxy.mp4",
-      "startSeconds": 10.549,
-      "durationSeconds": 2.1980000000000004,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0
-    },
-    {
-      "source": "assets/P1003468.MOV",
-      "proxySource": "assets/P1003468-proxy.mp4",
-      "startSeconds": 12.747,
-      "durationSeconds": 1.6639999999999997,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0
-    },
-    {
-      "source": "assets/P1003469.MOV",
-      "proxySource": "assets/P1003469-proxy.mp4",
-      "startSeconds": 14.411,
-      "durationSeconds": 1.8770000000000007,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0
-    },
-    {
-      "source": "assets/1784071037796-P1003473.MOV",
-      "proxySource": "assets/1784071037796-P1003473-proxy.mp4",
-      "startSeconds": 16.288,
-      "durationSeconds": 1.8030000000000008,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0,
-      "volume": 0.2
-    },
-    {
-      "source": "assets/1784071042110-P1003474.MOV",
-      "proxySource": "assets/1784071042110-P1003474-proxy.mp4",
-      "startSeconds": 18.091,
-      "durationSeconds": 1.4719999999999978,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0,
-      "volume": 0.2
-    },
-    {
-      "source": "assets/1784071051721-P1003475.MOV",
-      "proxySource": "assets/1784071051721-P1003475-proxy.mp4",
-      "startSeconds": 19.563,
-      "durationSeconds": 2.112000000000002,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0,
-      "volume": 0.2
-    },
-    {
-      "source": "assets/1784071059628-P1003476.MOV",
-      "proxySource": "assets/1784071059628-P1003476-proxy.mp4",
-      "startSeconds": 21.675,
-      "durationSeconds": 1.3329999999999984,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0,
-      "volume": 0.2
-    },
-    {
-      "source": "assets/1784071064700-P1003478.MOV",
-      "proxySource": "assets/1784071064700-P1003478-proxy.mp4",
-      "startSeconds": 23.008,
-      "durationSeconds": 1.991999999999976,
-      "sourceStartSeconds": 0,
-      "fit": "cover",
-      "scale": 1,
-      "positionX": 0,
-      "positionY": 0,
-      "slowZoomPercent": 0,
-      "volume": 0.2
-    }
-  ],
+  "clips": [],
   "lyrics": [
     {
-      "text": "Running like\na motherfucker",
-      "startSeconds": 0.72,
-      "durationSeconds": 1.28,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "Sitting like an ever",
-      "startSeconds": 2.98,
-      "durationSeconds": 1.1400000000000001,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "-breathing\nin my life",
-      "startSeconds": 4.12,
-      "durationSeconds": 2.1399999999999997,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "I didn't know about",
-      "startSeconds": 6.7,
-      "durationSeconds": 1.2999999999999998,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "who It's gonna be",
-      "startSeconds": 8.58,
-      "durationSeconds": 1.42,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "cool",
-      "startSeconds": 10.56,
-      "durationSeconds": 1.5399999999999991,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "Running like\na motherfucker",
-      "startSeconds": 12.92,
-      "durationSeconds": 1.08,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "Sitting like an ever",
-      "startSeconds": 15.24,
-      "durationSeconds": 1.0600000000000005,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "-breathing\nin my life",
-      "startSeconds": 16.3,
-      "durationSeconds": 1.9199999999999982,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "I didn't know",
-      "startSeconds": 18.92,
-      "durationSeconds": 1.0799999999999983,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "how It's gonna be",
-      "startSeconds": 20.56,
-      "durationSeconds": 1.4400000000000013,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "cool",
-      "startSeconds": 22.36,
-      "durationSeconds": 0.55,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "It's gonna\nbe cool It's",
-      "startSeconds": 22.76,
-      "durationSeconds": 2.2399999999999984,
-      "position": "bottom",
-      "animation": "fade"
-    },
-    {
-      "text": "gonna be cool",
-      "startSeconds": 25.06,
-      "durationSeconds": 0.55,
+      "text": "Import a song, transcribe it, then shape the edit.",
+      "startSeconds": 0,
+      "durationSeconds": 3,
       "position": "bottom",
       "animation": "fade"
     }
   ],
   "captionRules": {
-    "pauseThresholdSeconds": 0.55,
-    "maxCharacters": 22,
-    "maxDurationSeconds": 4,
-    "oneLine": true
+    "oneLine": false
   },
   "intro": {
     "enabled": true,
-    "text": "",
+    "text": "DreamsCatcher MVP",
     "startSeconds": 0,
-    "durationSeconds": 3
+    "durationSeconds": 2
   },
   "outro": {
-    "enabled": true,
-    "text": "no pain. — Ritchie",
-    "startSeconds": 22,
+    "enabled": false,
+    "text": "Rendered with DreamsCatcher",
+    "startSeconds": 12,
     "durationSeconds": 3
   },
   "typography": {
     "fontFamily": "Helvetica, Arial, sans-serif",
-    "lyricFontSize": 58,
+    "lyricFontSize": 64,
     "contextFontSize": 72,
     "color": "#ffffff",
     "bottomOffset": 180,
@@ -356,15 +43,15 @@
   },
   "treatments": {
     "stylePreset": "dark-cinematic",
-    "colorPreset": "high-contrast",
-    "darkOverlay": 0.25,
-    "contrast": 0.95,
+    "colorPreset": "lumix-vlog-rec709",
+    "darkOverlay": 0.22,
+    "contrast": 1.15,
     "blur": 0,
     "grain": 0.08,
     "vignette": 0.35,
     "letterbox": false,
     "beatHalationEnabled": true,
-    "beatHalationIntensity": 0.15,
+    "beatHalationIntensity": 0.7,
     "beatHalationDuration": 0.32,
     "beatHalationCutExclusion": 0.14
   }

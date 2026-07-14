@@ -80,19 +80,16 @@ const BeatHalation: React.FC<{
     .map((clip) => clip.startSeconds)
     .filter((startSeconds) => startSeconds > 0.05);
   const eligibleMarkers = beatMarkers.filter(
-    (marker) =>
-      !cutTimes.some((cutTime) => Math.abs(cutTime - marker) <= cutExclusionSeconds),
+    (marker) => !cutTimes.some((cutTime) => Math.abs(cutTime - marker) <= cutExclusionSeconds),
   );
   const pulse = eligibleMarkers.reduce((strongest, marker) => {
     const age = currentTime - marker;
     if (age < 0 || age > durationSeconds) return strongest;
 
-    const envelope = interpolate(
-      age,
-      [0, durationSeconds * 0.22, durationSeconds],
-      [1, 0.58, 0],
-      {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'},
-    );
+    const envelope = interpolate(age, [0, durationSeconds * 0.22, durationSeconds], [1, 0.58, 0], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
 
     return Math.max(strongest, envelope);
   }, 0);
@@ -137,10 +134,7 @@ export const LyricVisualizer: React.FC<LyricVisualizerProps> = (props) => {
     lineHeight: 1.18,
     maxWidth: `${props.typography.maxWidthPercent}%`,
     textAlign: 'center',
-    textShadow: [
-      '0 2px 4px rgba(0, 0, 0, 0.95)',
-      '0 0 14px rgba(0, 0, 0, 0.72)',
-    ].join(', '),
+    textShadow: ['0 2px 4px rgba(0, 0, 0, 0.95)', '0 0 14px rgba(0, 0, 0, 0.72)'].join(', '),
     whiteSpace: props.captionRules.oneLine ? 'nowrap' : 'pre-wrap',
   };
 
@@ -153,9 +147,7 @@ export const LyricVisualizer: React.FC<LyricVisualizerProps> = (props) => {
         blur={props.treatments.blur}
       />
 
-      <AbsoluteFill
-        style={{backgroundColor: `rgba(0, 0, 0, ${props.treatments.darkOverlay})`}}
-      />
+      <AbsoluteFill style={{backgroundColor: `rgba(0, 0, 0, ${props.treatments.darkOverlay})`}} />
       <Grain opacity={props.treatments.grain} />
       <Vignette intensity={props.treatments.vignette} />
       <BeatHalation
@@ -185,21 +177,25 @@ export const LyricVisualizer: React.FC<LyricVisualizerProps> = (props) => {
             style={{
               alignItems: 'center',
               justifyContent: lyric.position === 'center' ? 'center' : 'flex-end',
-              paddingBottom:
-                lyric.position === 'bottom' ? scaledBottomOffset : 0,
+              paddingBottom: lyric.position === 'bottom' ? scaledBottomOffset : 0,
             }}
           >
             <AnimatedText animation={lyric.animation}>
-              <div style={{
-                ...textBase,
-                fontSize: props.captionRules.oneLine
-                  ? Math.max(24, Math.min(
-                      props.typography.lyricFontSize,
-                      (width * (props.typography.maxWidthPercent / 100)) /
-                        (Math.max(lyric.text.length, 1) * 0.56),
-                    ))
-                  : props.typography.lyricFontSize,
-              }}>
+              <div
+                style={{
+                  ...textBase,
+                  fontSize: props.captionRules.oneLine
+                    ? Math.max(
+                        24,
+                        Math.min(
+                          props.typography.lyricFontSize,
+                          (width * (props.typography.maxWidthPercent / 100)) /
+                            (Math.max(lyric.text.length, 1) * 0.56),
+                        ),
+                      )
+                    : props.typography.lyricFontSize,
+                }}
+              >
                 {lyric.text}
               </div>
             </AnimatedText>

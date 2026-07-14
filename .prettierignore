@@ -1,0 +1,5 @@
+node_modules/
+dist/
+out/
+public/assets/*
+package-lock.json

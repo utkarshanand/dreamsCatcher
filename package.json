@@ -1,13 +1,18 @@
 {
   "name": "lyric-visualizer",
-  "version": "1.0.0",
+  "version": "0.1.0",
+  "type": "module",
   "private": true,
   "scripts": {
     "editor": "vite",
     "build:editor": "vite build",
     "studio": "remotion studio",
     "render": "remotion render LyricVisualizer out/LyricVisualizer.mp4",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run lint && npm run format:check"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",
@@ -23,9 +28,15 @@
     "zod": "4.3.6"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.1.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "typescript": "^5.9.3"
+    "eslint": "^10.7.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "prettier": "^3.9.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.64.0"
   }
 }

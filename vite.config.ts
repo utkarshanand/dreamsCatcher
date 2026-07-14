@@ -21,14 +21,31 @@ const readBody = async (request: NodeJS.ReadableStream) => {
   return Buffer.concat(chunks);
 };
 
-const runFfmpeg = (input: string, output: string) => new Promise<void>((resolve, reject) => {
-  if (!ffmpegPath) return reject(new Error('Local audio converter is unavailable'));
-  const process = spawn(ffmpegPath, ['-y', '-i', input, '-vn', '-c:a', 'pcm_s16le', '-ar', '48000', output]);
-  let errorOutput = '';
-  process.stderr.on('data', (chunk) => {errorOutput += String(chunk);});
-  process.on('error', reject);
-  process.on('close', (code) => code === 0 ? resolve() : reject(new Error(errorOutput || `Audio conversion exited with code ${code}`)));
-});
+const runFfmpeg = (input: string, output: string) =>
+  new Promise<void>((resolve, reject) => {
+    if (!ffmpegPath) return reject(new Error('Local audio converter is unavailable'));
+    const process = spawn(ffmpegPath, [
+      '-y',
+      '-i',
+      input,
+      '-vn',
+      '-c:a',
+      'pcm_s16le',
+      '-ar',
+      '48000',
+      output,
+    ]);
+    let errorOutput = '';
+    process.stderr.on('data', (chunk) => {
+      errorOutput += String(chunk);
+    });
+    process.on('error', reject);
+    process.on('close', (code) =>
+      code === 0
+        ? resolve()
+        : reject(new Error(errorOutput || `Audio conversion exited with code ${code}`)),
+    );
+  });
 
 const localProjectApi = (): Plugin => ({
   name: 'local-project-api',
@@ -42,7 +59,8 @@ const localProjectApi = (): Plugin => ({
       updatedAt: Date.now(),
     };
     const pushRenderLog = (chunk: Buffer | string) => {
-      const message = String(chunk).replace(/\u001b\[[0-9;]*m/g, '').trim();
+      const ansiEscape = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
+      const message = String(chunk).replace(ansiEscape, '').trim();
       const percentageMatch = message.match(/(\d+(?:\.\d+)?)%/);
       if (percentageMatch) {
         renderState.progress = Math.max(0, Math.min(100, Number(percentageMatch[1])));
@@ -83,17 +101,37 @@ const localProjectApi = (): Plugin => ({
           await new Promise<void>((resolve, reject) => {
             if (!ffmpegPath) return reject(new Error('Local video converter is unavailable'));
             const converter = spawn(ffmpegPath, [
-              '-y', '-i', uploadedPath,
-              '-vf', 'scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2',
-              '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '25',
-              '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-              '-c:a', 'aac', '-b:a', '96k',
+              '-y',
+              '-i',
+              uploadedPath,
+              '-vf',
+              'scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2',
+              '-c:v',
+              'libx264',
+              '-preset',
+              'veryfast',
+              '-crf',
+              '25',
+              '-pix_fmt',
+              'yuv420p',
+              '-movflags',
+              '+faststart',
+              '-c:a',
+              'aac',
+              '-b:a',
+              '96k',
               path.join(assetDirectory, proxyName),
             ]);
             let errorOutput = '';
-            converter.stderr.on('data', (chunk) => {errorOutput += String(chunk);});
+            converter.stderr.on('data', (chunk) => {
+              errorOutput += String(chunk);
+            });
             converter.on('error', reject);
-            converter.on('close', (code) => code === 0 ? resolve() : reject(new Error(errorOutput || `Proxy creation exited with code ${code}`)));
+            converter.on('close', (code) =>
+              code === 0
+                ? resolve()
+                : reject(new Error(errorOutput || `Proxy creation exited with code ${code}`)),
+            );
           });
           proxySource = `assets/${proxyName}`;
         }
@@ -108,7 +146,10 @@ const localProjectApi = (): Plugin => ({
       if (request.method !== 'POST') return response.end('Method not allowed');
       try {
         const data = JSON.parse((await readBody(request)).toString('utf8'));
-        await writeFile(path.resolve('src/project-data.json'), `${JSON.stringify(data, null, 2)}\n`);
+        await writeFile(
+          path.resolve('src/project-data.json'),
+          `${JSON.stringify(data, null, 2)}\n`,
+        );
         response.setHeader('content-type', 'application/json');
         response.end(JSON.stringify({saved: true}));
       } catch (error) {
@@ -128,7 +169,8 @@ const localProjectApi = (): Plugin => ({
             : process.platform === 'win32'
               ? 'explorer'
               : 'xdg-open';
-        const target = process.platform === 'win32' ? outputDirectory.replace(/\//g, '\\') : outputDirectory;
+        const target =
+          process.platform === 'win32' ? outputDirectory.replace(/\//g, '\\') : outputDirectory;
         const openerProcess = spawn(opener, [target], {detached: true, stdio: 'ignore'});
         openerProcess.unref();
         response.setHeader('content-type', 'application/json');
@@ -158,7 +200,10 @@ const localProjectApi = (): Plugin => ({
         const body = (await readBody(request)).toString('utf8');
         if (body) {
           const data = JSON.parse(body);
-          await writeFile(path.resolve('src/project-data.json'), `${JSON.stringify(data, null, 2)}\n`);
+          await writeFile(
+            path.resolve('src/project-data.json'),
+            `${JSON.stringify(data, null, 2)}\n`,
+          );
         }
 
         renderState.running = true;

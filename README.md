@@ -100,13 +100,27 @@ Check TypeScript:
 npm run typecheck
 ```
 
+Run the full pre-push check:
+
+```bash
+npm run check
+```
+
+Build the editor bundle when you specifically want to validate production packaging:
+
+```bash
+npm run build:editor
+```
+
 ## How Configuration Works
 
 The saved project lives in `src/project-data.json`. The editor writes to that file when you click save, and the Remotion composition reads it as the default render props.
 
 The schema in `src/config.ts` defines the supported project shape, including canvas format, audio, clips, captions, intro/outro cards, typography, and visual treatments.
 
-Media files are stored under `public/assets` so both the editor and Remotion can access them through `staticFile()`.
+Media files are stored under `public/assets` so both the editor and Remotion can access them through `staticFile()`. Uploaded media, generated proxies, builds, and rendered exports are ignored by Git because they can be very large and are local to each edit session.
+
+The committed `src/project-data.json` should stay as a clean starter project. If you build a local edit with private media, save or export that project separately before preparing a public push.
 
 ## Export Notes
 
@@ -117,6 +131,16 @@ out/LyricVisualizer.mp4
 ```
 
 The render uses the `LyricVisualizer` composition and the current saved data from `src/project-data.json`. Before rendering, save the project from the editor so the latest edits are reflected in the exported video.
+
+## Versioning and Releases
+
+DreamsCatcher uses `0.x` versioning while the product is still pre-1.0.
+
+- `0.1.x` is the MVP stabilization line.
+- `0.2.x`, `0.3.x`, etc. are for meaningful workflow or feature additions.
+- `1.0.0` should be reserved for a stable public release with a dependable project format.
+
+Release notes live in `CHANGELOG.md`. The package version in `package.json` should match the release tag, for example `v0.1.0`.
 
 ## Selling Points
 
@@ -136,3 +160,15 @@ When adding a new feature, update this README in the same change. Good places to
 - `Project Structure` if important files or folders are added.
 - `Commands` if package scripts change.
 - `How Configuration Works` if the saved project schema changes.
+- `CHANGELOG.md` when preparing a release.
+
+Before pushing:
+
+```bash
+npm run check
+git status --short --ignored
+```
+
+Confirm that `node_modules/`, `dist/`, `out/`, and real media under `public/assets/` are ignored.
+
+Run `npm run build:editor` as a separate release check when local media size will not make the Vite build impractical.

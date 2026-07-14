@@ -1,8 +1,5 @@
 import {Composition} from 'remotion';
-import {
-  defaultLyricVisualizerProps,
-  lyricVisualizerSchema,
-} from './config';
+import {defaultLyricVisualizerProps, lyricVisualizerSchema} from './config';
 import {LyricVisualizer} from './LyricVisualizer';
 
 const fps = 30;

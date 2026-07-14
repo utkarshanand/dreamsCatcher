@@ -31,9 +31,11 @@ const detectBeatMarkers = (buffer: AudioBuffer, inPoint: number, outPoint: numbe
   let lastMarker = -1;
   for (let index = 4; index < frames.length - 2; index++) {
     const recent = frames.slice(Math.max(0, index - 12), index);
-    const average = recent.reduce((sum, frame) => sum + frame.energy, 0) / Math.max(1, recent.length);
+    const average =
+      recent.reduce((sum, frame) => sum + frame.energy, 0) / Math.max(1, recent.length);
     const current = frames[index];
-    const isLocalPeak = current.energy > frames[index - 1].energy && current.energy >= frames[index + 1].energy;
+    const isLocalPeak =
+      current.energy > frames[index - 1].energy && current.energy >= frames[index + 1].energy;
     const isTransient = current.energy > Math.max(0.018, average * 1.45);
     const isSeparated = current.time - lastMarker >= 0.24;
 
@@ -46,7 +48,14 @@ const detectBeatMarkers = (buffer: AudioBuffer, inPoint: number, outPoint: numbe
   return markers.filter((marker) => marker >= 0 && marker <= outPoint - inPoint);
 };
 
-export const AudioWorkflow = ({source, inPoint, duration, onRangeChange, onCaptions, onBeatMarkers}: {
+export const AudioWorkflow = ({
+  source,
+  inPoint,
+  duration,
+  onRangeChange,
+  onCaptions,
+  onBeatMarkers,
+}: {
   source: string;
   inPoint: number;
   duration: number;
@@ -56,15 +65,19 @@ export const AudioWorkflow = ({source, inPoint, duration, onRangeChange, onCapti
 }) => {
   const [audioBuffer, setAudioBuffer] = useState<AudioBuffer | null>(null);
   const [peaks, setPeaks] = useState<number[]>([]);
-  const [beatMarkers, setBeatMarkers] = useState<number[]>([]);
   const [dragging, setDragging] = useState<'in' | 'out' | 'selection' | null>(null);
   const [transcriptionStatus, setTranscriptionStatus] = useState('');
   const [modelProgress, setModelProgress] = useState<number | null>(null);
   const waveform = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const worker = useRef<Worker | null>(null);
+  const onBeatMarkersRef = useRef(onBeatMarkers);
   const selectionGrabOffset = useRef(0);
   const outPoint = Math.min(audioBuffer?.duration ?? inPoint + duration, inPoint + duration);
+
+  useEffect(() => {
+    onBeatMarkersRef.current = onBeatMarkers;
+  }, [onBeatMarkers]);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,35 +92,47 @@ export const AudioWorkflow = ({source, inPoint, duration, onRangeChange, onCapti
       const step = Math.max(1, Math.floor(channel.length / bars));
       const values = Array.from({length: bars}, (_, index) => {
         let maximum = 0;
-        for (let sample = index * step; sample < Math.min(channel.length, (index + 1) * step); sample += 20) maximum = Math.max(maximum, Math.abs(channel[sample]));
+        for (
+          let sample = index * step;
+          sample < Math.min(channel.length, (index + 1) * step);
+          sample += 20
+        )
+          maximum = Math.max(maximum, Math.abs(channel[sample]));
         return maximum;
       });
       const max = Math.max(...values, 0.01);
       setPeaks(values.map((value) => value / max));
       await context.close();
     };
-    load().catch((error) => setTranscriptionStatus(error instanceof Error ? error.message : 'Could not read audio'));
-    return () => {cancelled = true;};
+    load().catch((error) =>
+      setTranscriptionStatus(error instanceof Error ? error.message : 'Could not read audio'),
+    );
+    return () => {
+      cancelled = true;
+    };
   }, [source]);
 
   useEffect(() => () => worker.current?.terminate(), []);
 
-  useEffect(() => {
-    if (!audioBuffer) {
-      setBeatMarkers([]);
-      onBeatMarkers([]);
-      return;
-    }
+  const beatMarkers = useMemo(
+    () => (audioBuffer ? detectBeatMarkers(audioBuffer, inPoint, outPoint) : []),
+    [audioBuffer, inPoint, outPoint],
+  );
 
-    const markers = detectBeatMarkers(audioBuffer, inPoint, outPoint);
-    setBeatMarkers(markers);
-    onBeatMarkers(markers);
-  }, [audioBuffer, inPoint, outPoint]);
+  useEffect(() => {
+    onBeatMarkersRef.current(beatMarkers);
+  }, [beatMarkers]);
 
   const pointerTime = (clientX: number) => {
     if (!waveform.current || !audioBuffer) return 0;
     const bounds = waveform.current.getBoundingClientRect();
-    return Math.max(0, Math.min(audioBuffer.duration, ((clientX - bounds.left) / bounds.width) * audioBuffer.duration));
+    return Math.max(
+      0,
+      Math.min(
+        audioBuffer.duration,
+        ((clientX - bounds.left) / bounds.width) * audioBuffer.duration,
+      ),
+    );
   };
 
   const updateFromPointer = (clientX: number, boundary: 'in' | 'out' | 'selection') => {
@@ -142,16 +167,33 @@ export const AudioWorkflow = ({source, inPoint, duration, onRangeChange, onCapti
     sourceNode.start(0, inPoint, outPoint - inPoint);
     const rendered = await offline.startRendering();
     const samples = rendered.getChannelData(0).slice();
-    worker.current ??= new Worker(new URL('./transcription.worker.ts', import.meta.url), {type: 'module'});
-    worker.current.onmessage = (event: MessageEvent<{type: string; message?: string; chunks?: WordChunk[]; progress?: {status?: string; progress?: number}}>) => {
+    worker.current ??= new Worker(new URL('./transcription.worker.ts', import.meta.url), {
+      type: 'module',
+    });
+    worker.current.onmessage = (
+      event: MessageEvent<{
+        type: string;
+        message?: string;
+        chunks?: WordChunk[];
+        progress?: {status?: string; progress?: number};
+      }>,
+    ) => {
       const data = event.data;
       if (data.type === 'status') setTranscriptionStatus(data.message ?? 'Working…');
-      if (data.type === 'model-progress' && data.progress?.status === 'progress') setModelProgress(data.progress.progress ?? null);
-      if (data.type === 'error') {setTranscriptionStatus(data.message ?? 'Transcription failed'); setModelProgress(null);}
+      if (data.type === 'model-progress' && data.progress?.status === 'progress')
+        setModelProgress(data.progress.progress ?? null);
+      if (data.type === 'error') {
+        setTranscriptionStatus(data.message ?? 'Transcription failed');
+        setModelProgress(null);
+      }
       if (data.type === 'result') {
         const captions = groupWordsIntoCaptions(data.chunks ?? []);
         if (captions.length > 0) onCaptions(captions);
-        setTranscriptionStatus(captions.length ? `Created ${captions.length} editable captions.` : 'No clear words were detected.');
+        setTranscriptionStatus(
+          captions.length
+            ? `Created ${captions.length} editable captions.`
+            : 'No clear words were detected.',
+        );
         setModelProgress(null);
       }
     };
@@ -164,17 +206,98 @@ export const AudioWorkflow = ({source, inPoint, duration, onRangeChange, onCapti
   }, [audioBuffer?.duration, inPoint, outPoint]);
   const totalDuration = audioBuffer?.duration ?? 1;
 
-  return <div className="audio-workflow">
-    <audio ref={audio} src={`/${source}`} onTimeUpdate={() => {if (audio.current && audio.current.currentTime >= outPoint) audio.current.pause();}} />
-    <div className="waveform" ref={waveform} onPointerMove={(event) => {if (dragging) updateFromPointer(event.clientX, dragging);}} onPointerUp={() => setDragging(null)} onPointerLeave={() => setDragging(null)}>
-      <div className="wave-bars">{peaks.map((peak, index) => <i key={index} style={{height: `${Math.max(4, peak * 90)}%`}} />)}</div>
-      {beatMarkers.map((marker) => <i className="wave-beat" key={marker} style={{left: `${((inPoint + marker) / totalDuration) * 100}%`}} />)}
-      <div className={`wave-selection ${dragging === 'selection' ? 'dragging' : ''}`} style={selectionStyle} onPointerDown={(event) => {event.preventDefault(); selectionGrabOffset.current = pointerTime(event.clientX) - inPoint; setDragging('selection');}} />
-      <button className="trim-handle in" aria-label="Drag song in point" style={{left: selectionStyle.left}} onPointerDown={(event) => {event.preventDefault(); event.stopPropagation(); setDragging('in');}} />
-      <button className="trim-handle out" aria-label="Drag song out point" style={{left: `calc(${selectionStyle.left} + ${selectionStyle.width})`}} onPointerDown={(event) => {event.preventDefault(); event.stopPropagation(); setDragging('out');}} />
+  return (
+    <div className="audio-workflow">
+      <audio
+        ref={audio}
+        src={`/${source}`}
+        onTimeUpdate={() => {
+          if (audio.current && audio.current.currentTime >= outPoint) audio.current.pause();
+        }}
+      />
+      <div
+        className="waveform"
+        ref={waveform}
+        onPointerMove={(event) => {
+          if (dragging) updateFromPointer(event.clientX, dragging);
+        }}
+        onPointerUp={() => setDragging(null)}
+        onPointerLeave={() => setDragging(null)}
+      >
+        <div className="wave-bars">
+          {peaks.map((peak, index) => (
+            <i key={index} style={{height: `${Math.max(4, peak * 90)}%`}} />
+          ))}
+        </div>
+        {beatMarkers.map((marker) => (
+          <i
+            className="wave-beat"
+            key={marker}
+            style={{left: `${((inPoint + marker) / totalDuration) * 100}%`}}
+          />
+        ))}
+        <div
+          className={`wave-selection ${dragging === 'selection' ? 'dragging' : ''}`}
+          style={selectionStyle}
+          onPointerDown={(event) => {
+            event.preventDefault();
+            selectionGrabOffset.current = pointerTime(event.clientX) - inPoint;
+            setDragging('selection');
+          }}
+        />
+        <button
+          className="trim-handle in"
+          aria-label="Drag song in point"
+          style={{left: selectionStyle.left}}
+          onPointerDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setDragging('in');
+          }}
+        />
+        <button
+          className="trim-handle out"
+          aria-label="Drag song out point"
+          style={{left: `calc(${selectionStyle.left} + ${selectionStyle.width})`}}
+          onPointerDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setDragging('out');
+          }}
+        />
+      </div>
+      <div className="trim-readout">
+        <span>
+          <small>IN</small>
+          {formatTime(inPoint)}
+        </span>
+        <strong>
+          {formatTime(outPoint - inPoint)} selected · {beatMarkers.length} beats
+        </strong>
+        <span>
+          <small>OUT</small>
+          {formatTime(outPoint)}
+        </span>
+      </div>
+      <div className="audio-actions">
+        <button type="button" className="secondary-button" onClick={playSelection}>
+          ▶ Play selection
+        </button>
+        <button type="button" className="transcribe-button" onClick={transcribe}>
+          Transcribe & create captions
+        </button>
+      </div>
+      {transcriptionStatus ? (
+        <div className="transcription-status">
+          <span>{transcriptionStatus}</span>
+          {modelProgress !== null ? <progress max="100" value={modelProgress} /> : null}
+        </div>
+      ) : (
+        <p className="privacy-note">
+          Runs locally. The first transcription downloads and caches the compatible full-precision
+          English model.
+        </p>
+      )}
     </div>
-    <div className="trim-readout"><span><small>IN</small>{formatTime(inPoint)}</span><strong>{formatTime(outPoint - inPoint)} selected · {beatMarkers.length} beats</strong><span><small>OUT</small>{formatTime(outPoint)}</span></div>
-    <div className="audio-actions"><button type="button" className="secondary-button" onClick={playSelection}>▶ Play selection</button><button type="button" className="transcribe-button" onClick={transcribe}>Transcribe & create captions</button></div>
-    {transcriptionStatus ? <div className="transcription-status"><span>{transcriptionStatus}</span>{modelProgress !== null ? <progress max="100" value={modelProgress} /> : null}</div> : <p className="privacy-note">Runs locally. The first transcription downloads and caches the compatible full-precision English model.</p>}
-  </div>;
+  );
 };
